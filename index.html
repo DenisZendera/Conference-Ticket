@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  <title>Frontend Mentor | Conference ticket generator</title>
+
+  <style>
+    @font-face {
+      font-family: 'Conco';
+      src: url(assets/fonts/Inconsolata-VariableFont_wdth\,wght.ttf);
+    }
+
+    :root{
+      --fnt-color: hsl(0, 0%, 100%);
+      --btn-fnt-color: hsl(248, 70%, 10%);
+      --btn-color: hsl(7, 71%, 60%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: var(--fnt-color);
+      font-family: 'Conco', sans-serif;
+      padding: 2rem 1rem;
+      background-image: url(assets/images/pattern-lines.svg),url(assets/images/background-desktop.png) ;
+      background-size: cover;
+      position: relative;
+    }
+
+    .pt-top{
+      z-index: -1;
+      position: absolute;
+      top: 50px;
+      right: 0;
+    }
+
+    .pt-bottom{
+      z-index: -1;
+      position:absolute;
+      left: 0;
+      bottom: 50px;
+    }
+
+    .logo {
+      margin-bottom: 1rem;
+      max-width: 150px;
+    }
+
+    main,
+    .ticket-page {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.8rem;
+    }
+    
+    .title .user-name {
+      background: linear-gradient(90deg, hsl(7, 86%, 67%),hsl(0, 0%, 100%));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-details,
+    .ticket-details {
+      font-size: 1.1rem;
+      color: #c3c1cb;
+      margin-bottom: 2rem;
+    }
+
+    form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      row-gap: 0.8rem;
+    }
+
+    .form-component {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      row-gap: 0.5rem;
+    }
+
+    .form-component label {
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .file-container,
+    .image-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed #4b445c;
+      background-color: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      width: 100%;
+      height: 130px;
+      row-gap: 10px;
+      transition: border-color 0.2s ease;
+    }
+    
+    .file-container:hover {
+      border-color: var(--fnt-color);
+    }
+
+    .file-container input {
+      display: none;
+    }
+
+    .upload {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 45px;
+      width: 45px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      transition: all ease-in-out 0.15s;
+    }
+
+    .upload:hover {
+      transform: scale(1.1);
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .upload-discript {
+      font-size: 0.9rem;
+      color: #c3c1cb;
+    }
+
+    .image-preview img {
+      object-fit: cover;
+      height: 60px;
+      width: 60px;
+      border-radius: 8px;
+    }
+
+    .image-preview .btns {
+      display: flex;
+      column-gap: 10px;
+    }
+
+    .image-preview button {
+      cursor: pointer;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--fnt-color);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      transition: all ease-in-out 0.15s;
+    }
+
+    .rmv {
+      text-decoration: underline;
+    }
+
+    .footer-comp,
+    .alert {
+      display: flex;
+      column-gap: 6px;
+      align-items: center;
+      margin-top: 2px;
+    }
+    
+    .info-txt {
+      font-size: 0.8rem;
+      color: #c3c1cb;
+    }
+
+    .error {
+      color: #ff6b6b;
+      font-size: 0.8rem;
+      visibility: hidden; 
+      min-height: 18px;
+    }
+
+    .form-component input[type="text"],
+    .form-component input[type="email"] {
+      border: 1px solid #4b445c;
+      background-color: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      border-radius: 12px;
+      width: 100%;
+      padding: 12px;
+      outline: none;
+    }
+
+    .form-component input:focus {
+      border-color: #fff;
+      border: 2px solid;
+    }
+
+    .error-cl {
+      color: #ff6b6b;
+      border-color: #ff6b6b !important;
+    }
+
+    .alert img {
+      width: 14px;
+      height: 14px;
+    }
+
+    .submit-btn {
+      cursor: pointer;
+      border: none;
+      color: var(--btn-fnt-color);
+      background-color: var(--btn-color);
+      font-weight: 600;
+      font-size: 1rem;
+      border-radius: 12px;
+      width: 100%;
+      padding: 14px;
+      margin-top: 1rem;
+      margin-bottom: 2rem;
+      transition: all ease-in-out 0.15s;
+    }
+
+    .submit-btn:hover {
+      opacity: 0.9;
+      transform: scale(1.01);
+    }
+
+    .submit-btn:active {
+      transform: scale(1);
+    }
+
+    .nodisplay {
+      display: none !important;
+    }
+
+    /* --- FIXED TICKET CONTAINER GRAPHICS --- */
+    .ticket-container {
+      position: relative;
+      width: 100%;
+      max-width: 550px;
+      margin-top: 2rem;
+    }
+
+    .ticket-bg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .ticket-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      box-sizing: border-box;
+      text-align: left;
+    }
+
+    .ticket-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .ticket-brand {
+      display: flex;
+      flex-direction: column;
+      row-gap: 0.4rem;
+    }
+
+    .ticket-logo {
+      max-width: 230px;
+      height: auto;
+    }
+
+    .ticket-date {
+      text-align: end;
+      font-size: 0.8rem;
+      color: #c3c1cb;
+      padding-left: 2px;
+    }
+
+    .ticket-user {
+      display: flex;
+      align-items: start;
+      column-gap: 1rem;
+    }
+
+    .ticket-avatar {
+      object-fit: cover;
+      height: 70px;
+      width: 70px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      row-gap: 0.5rem;
+      
+    }
+
+    .ticket-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .git-dtls {
+      display: flex;
+      align-items: center;
+      column-gap: 6px;
+    }
+
+    .git-img {
+      width: 16px;
+      height: 16px;
+    }
+
+    .git-name {
+      font-size: 0.85rem;
+      color: #c3c1cb;
+    }
+
+    .ticket-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding-right: 0.2rem;
+    }
+
+    .ticket-number {
+      transform: rotate(90deg);
+      font-size: 1.2rem;
+      font-weight: 500;
+      letter-spacing: 3px;
+      color: rgba(255, 255, 255, 0.3);
+      white-space: nowrap;
+    }
+
+    .attribution { 
+      font-size: 0.6875rem; 
+      text-align: center; 
+      margin-top: auto;
+      padding-top: 2rem;
+      color: #c3c1cb;
+    }
+    .attribution a { color: #ff6b6b; text-decoration: none; margin-top: none;}
+  </style>
+</head>
+<body>
+
+  <img class="logo" alt="Coding Conf Logo" src="assets/images/logo-full.svg">
+  
+  <main>
+    <h1 class="title">Your Journey to Coding Conf 2025 Starts Here!</h1>
+    <p class="title-details">Secure your spot at next year's biggest coding conference.</p>
+
+    <form>
+      <span class="form-component">
+        <label for="image">Upload Avatar</label>
+        <span class="file-container">
+          <input type="file" id="image" name="image" accept="image/*"> 
+          <span class="upload">
+            <img alt="upload" id="img-upload" src="assets/images/icon-upload.svg">
+          </span>
+          <p class="upload-discript">Drag and drop or click to upload</p>
+        </span>
+
+        <span class="image-preview nodisplay">
+          <img alt="Preview" id="preview" src="">
+          <span class="btns">
+            <button class="rmv">Remove image</button>
+            <button class="change">Change image</button>
+          </span>
+        </span>
+        
+        <span class="footer-comp">
+          <img class="info" alt="info" src="assets/images/icon-info.svg">
+          <p class="info-txt">Upload your photo (JPG or PNG, max size: 500KB).</p>
+        </span>
+      </span>
+
+      <span class="form-component">
+        <label for="name">Full Name</label>
+        <input class="inputs namebox" id="name" name="name" type="text">
+        <p class="error"></p>
+      </span>
+
+      <span class="form-component">
+        <label for="email">Email Address</label>
+        <input class="inputs emailbox" id="email" name="email" type="email" placeholder="example@email.com">
+        <p class="error"></p>
+      </span>
+
+      <span class="form-component">
+        <label for="git">GitHub Username</label>
+        <input class="inputs gitbox" id="git" name="git" type="text" placeholder="@yourusername">
+        <p class="error"></p>
+      </span>
+
+      <input class="submit-btn" id="submit" type="submit" value="Generate My Ticket">
+    </form>
+  </main>
+
+  <div class="ticket-page nodisplay">
+    <h1 class="title" id="ticket-title">Congrats, <span class="user-name" id="ticket-user-headline">Jonatan Kristof</span>! Your ticket is ready.</h1>
+    <p class="ticket-details" id="ticket-email-headline">We've emailed your ticket to <span style="color: #ff6b6b;" id="ticket-email-span">jonatan@email.com</span> and will send updates in the run up to the event.</p>
+    
+    <div class="ticket-container">
+      <img class="ticket-bg" alt="Ticket Background Asset" src="assets/images/pattern-ticket.svg">
+      
+      <div class="ticket-content">
+        <div class="ticket-left">
+          <div class="ticket-brand">
+            <img alt="Coding Conf" src="assets/images/logo-full.svg" class="ticket-logo">
+            <p class="ticket-date">Jan 31, 2025 / Austin, TX</p>
+          </div>
+          
+          <div class="ticket-user">
+            <img alt="avatar" id="avatar" src="" class="ticket-avatar">
+            <div class="user-info">
+              <p class="ticket-name" id="ticket-card-name">Jonatan Kristof</p>
+              <div class="git-dtls">
+                <img class="git-img" alt="GitHub Icon" src="assets/images/icon-github.svg">
+                <p class="git-name" id="ticket-card-git">@jonatankristof0101</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="ticket-right">
+          <p class="ticket-number"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!--Pattern Image-->
+  <img alt="" class="pt-bottom" src="assets/images/pattern-squiggly-line-bottom-desktop.svg">
+  <img alt="" class="pt-top" src="assets/images/pattern-squiggly-line-top.svg">
+ 
+  <footer class="attribution">
+    Challenge by <a href="https://www.frontendmentor.io?ref=challenge" target="_blank">Frontend Mentor</a>. 
+    Coded by <a href="#">Denis</a>.
+  </footer>
+
+  <script>
+    const uploadBtn = document.querySelector('.upload');
+    const fileInput = document.getElementById('image');
+    const sizeError = document.querySelector('.info-txt'); 
+    const submitBtn = document.querySelector('.submit-btn');
+    const inputValues = document.querySelectorAll('.inputs');
+    const infoImage = document.querySelector('.info');
+    const preview = document.getElementById('preview');
+    const container = document.querySelector('.file-container');
+    const ImgPreview = document.querySelector('.image-preview');
+    const changeBtn = document.querySelector('.change');
+    const removeBtn = document.querySelector('.rmv');
+    const formMain = document.querySelector('main');
+    const ticketPage = document.querySelector('.ticket-page');
+    const ticketNum = document.querySelector('.ticket-number');
+    const ticketDate = document.querySelector('.ticket-date');
+
+    uploadBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      fileInput.click();
+    });
+
+    changeBtn.addEventListener('click', (event)=>{
+      event.preventDefault();
+      fileInput.click();
+    });
+
+    removeBtn.addEventListener('click', (event)=>{
+      event.preventDefault();
+      fileInput.value = '';
+      preview.src = '';
+      ImgPreview.classList.add('nodisplay');
+      container.classList.remove('nodisplay');
+      sizeError.textContent = 'Upload your photo (JPG or PNG, max size: 500KB).';
+      sizeError.classList.remove('error-cl');
+    });
+
+    // Image size validation
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const maxLimit = 500 * 1024; 
+        
+        if (file.size > maxLimit) {
+          sizeError.classList.add('error-cl');
+          sizeError.textContent = 'This file exceeds 500KB size limit!';
+          fileInput.value = ''; 
+        } else {
+          container.classList.add('nodisplay');
+          ImgPreview.classList.remove('nodisplay');
+          preview.src = URL.createObjectURL(file);
+          document.getElementById('avatar').src = URL.createObjectURL(file); // Mount to ticket view
+          sizeError.classList.remove('error-cl');
+          sizeError.textContent = `${file.name} has been uploaded.`;
+        }
+      }
+    });
+
+    submitBtn.addEventListener('click', (event) => {
+      event.preventDefault(); // Control state manually
+      let isValid = validateForm();
+
+      if (isValid) {
+        // Hydrate data into structural nodes
+        document.getElementById('ticket-user-headline').textContent = document.getElementById('name').value.trim();
+        document.getElementById('ticket-email-span').textContent = document.getElementById('email').value.trim();
+        document.getElementById('ticket-card-name').textContent = document.getElementById('name').value.trim();
+        document.getElementById('ticket-card-git').textContent = document.getElementById('git').value.trim();
+        displayDate();
+        ticketNumber();
+
+        // Swap screen layouts
+        formMain.classList.add('nodisplay');
+        ticketPage.classList.remove('nodisplay');
+      }
+    });
+
+    function validateForm() {
+      let isFormValid = true;
+
+      inputValues.forEach((input) => {
+        const errorMsg = input.closest('.form-component').querySelector('.error');
+        const value = input.value.trim();
+
+        errorMsg.style.visibility = 'hidden';
+        input.style.borderColor = '#4b445c';
+
+        if (value === '') {
+          isFormValid = false;
+          input.style.borderColor = '#ff6b6b';
+          if (input.id === 'name') errorMsg.innerHTML = `<span class='alert'><img alt='' src='${infoImage.src}'>Please enter your <b>Name</b></span>`;
+          if (input.id === 'email') errorMsg.innerHTML = `<span class='alert'><img alt='' src='${infoImage.src}'>Please enter your <b>Email</b> address</span>`;
+          if (input.id === 'git') errorMsg.innerHTML = `<span class='alert'><img alt='' src='${infoImage.src}'>Please enter your <b>Github</b> username</span>`;
+          errorMsg.style.visibility = 'visible';
+        } 
+        else if (input.id === 'email') {
+          const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
+          if (!emailRegex.test(value)) {
+            isFormValid = false;
+            errorMsg.innerHTML = `<span class='alert'><img alt='' src='${infoImage.src}'>Please enter a <b>valid email</b> address.</span>`;
+            errorMsg.style.visibility = 'visible';
+            input.style.borderColor = '#ff6b6b';
+          }
+        } 
+        else if (input.id === 'git') {
+          const gitRegex = /^@[a-zA-Z0-9-]+$/;
+          if (!gitRegex.test(value)) {
+            isFormValid = false;
+            errorMsg.innerHTML = `<span class='alert'><img alt='' src='${infoImage.src}'>Github username must start with <b>@</b>.</span>`;
+            errorMsg.style.visibility = 'visible';
+            input.style.borderColor = '#ff6b6b';
+          }
+        }
+      });
+
+      if (fileInput.files.length < 1) {
+        isFormValid = false;
+        sizeError.classList.add('error-cl');
+        sizeError.textContent = 'No image has been uploaded';
+      }
+
+      return isFormValid;
+    }
+
+    inputValues.forEach((input) => {
+      input.addEventListener('input', () => {
+        const errorMsg = input.closest('.form-component').querySelector('.error');
+        errorMsg.style.visibility = 'hidden'; 
+        input.style.borderColor = '#4b445c';
+      });
+    });
+
+    function ticketNumber(){
+      const randomize = Math.floor(1000 + Math.random()* 9000);
+      ticketNum.innerHTML = `#0${randomize}`;
+    }
+
+    function displayDate(){
+      const  date = new Date();
+      const month = date.toLocaleString('default', {month: 'short'});
+      const days = ['Sung']
+
+      ticketDate.innerHTML = `${month} ${date.getUTCDate()}, ${date.getFullYear()} / Austin, TX`;
+    }
+  </script>
+</body>
+</html>
